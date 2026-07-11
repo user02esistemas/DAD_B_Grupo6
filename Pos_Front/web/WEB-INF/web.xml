@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Sistema POS PAF Web</display-name>
+
+    <!-- Configuracion general -->
+    <context-param>
+        <param-name>app.name</param-name>
+        <param-value>Sistema POS PAF Web</param-value>
+    </context-param>
+    <context-param>
+        <param-name>app.version</param-name>
+        <param-value>1.0.0</param-value>
+    </context-param>
+
+    <!-- Pagina de bienvenida -->
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <!-- Sesion -->
+    <session-config>
+        <session-timeout>120</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- Paginas de error -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/views/errors/403.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/errors/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/errors/500.jsp</location>
+    </error-page>
+
+    <!-- =========================== FILTROS =========================== -->
+    <!-- Encoding UTF-8 (primero, para todos) -->
+    <filter>
+        <filter-name>EncodingFilter</filter-name>
+        <filter-class>com.pos.web.filter.EncodingFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>EncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- Auth: verifica sesion activa -->
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.pos.web.filter.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
+    <!-- Permission: verifica permisos por URL -->
+    <filter>
+        <filter-name>PermissionFilter</filter-name>
+        <filter-class>com.pos.web.filter.PermissionFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>PermissionFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
+    <!-- CSRF: valida token en POST -->
+    <filter>
+        <filter-name>CsrfFilter</filter-name>
+        <filter-class>com.pos.web.filter.CsrfFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CsrfFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
+    <!-- =========================== SERVLETS =========================== -->
+    <!-- Auth: login/logout -->
+    <servlet>
+        <servlet-name>AuthServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.AuthServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AuthServlet</servlet-name>
+        <url-pattern>/auth</url-pattern>
+    </servlet-mapping>
+
+    <!-- Genericos con parametro ?modulo=... -->
+    <servlet>
+        <servlet-name>CrudServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.CrudServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CrudServlet</servlet-name>
+        <url-pattern>/crud</url-pattern>
+    </servlet-mapping>
+
+    <!-- Ventas -->
+    <servlet>
+        <servlet-name>VentaServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.VentaServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>VentaServlet</servlet-name>
+        <url-pattern>/ventas</url-pattern>
+    </servlet-mapping>
+
+    <!-- Compras -->
+    <servlet>
+        <servlet-name>CompraServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.CompraServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CompraServlet</servlet-name>
+        <url-pattern>/compras</url-pattern>
+    </servlet-mapping>
+
+    <!-- Devoluciones -->
+    <servlet>
+        <servlet-name>DevolucionServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.DevolucionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DevolucionServlet</servlet-name>
+        <url-pattern>/devoluciones</url-pattern>
+    </servlet-mapping>
+
+    <!-- API endpoints (JSON/AJAX) -->
+    <servlet>
+        <servlet-name>ApiServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.ApiServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ApiServlet</servlet-name>
+        <url-pattern>/api/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- Dashboard -->
+    <servlet>
+        <servlet-name>DashboardServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.DashboardServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DashboardServlet</servlet-name>
+        <url-pattern>/dashboard</url-pattern>
+    </servlet-mapping>
+
+    <!-- Reportes -->
+    <servlet>
+        <servlet-name>ReporteServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.ReporteServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReporteServlet</servlet-name>
+        <url-pattern>/reportes</url-pattern>
+    </servlet-mapping>
+
+    <!-- Configuracion (usuarios / roles) -->
+    <servlet>
+        <servlet-name>ConfiguracionServlet</servlet-name>
+        <servlet-class>com.pos.web.servlet.ConfiguracionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ConfiguracionServlet</servlet-name>
+        <url-pattern>/configuracion</url-pattern>
+    </servlet-mapping>
+
+    <!-- Listener para inicializar conexiones -->
+    <listener>
+        <listener-class>com.pos.web.listener.AppContextListener</listener-class>
+    </listener>
+
+    <!-- JSP config -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+            <trim-directive-whitespaces>true</trim-directive-whitespaces>
+        </jsp-property-group>
+    </jsp-config>
+
+</web-app>
